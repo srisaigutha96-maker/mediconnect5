@@ -17,7 +17,7 @@ const Sidebar = ({ role, activeTab, setActiveTab, user }) => {
                 { id: 'prescription-review', label: 'Prescription Review', icon: '📋' },
                 { id: 'update-status', label: 'Update Status', icon: '🔄' },
                 { id: 'inventory', label: 'Inventory', icon: '📦' },
-                { id: 'sales', label: 'Sales', icon: '💰' }
+                { id: 'profile', label: 'Profile', icon: '⚙️' }
             ];
         } else {
             // Patient items
@@ -28,6 +28,7 @@ const Sidebar = ({ role, activeTab, setActiveTab, user }) => {
                 { id: 'upload-prescription', label: 'Upload Prescription', icon: '📄' },
                 { id: 'appointments', label: 'Appointments', icon: '📅' },
                 { id: 'orders', label: 'Orders', icon: '🛒' },
+                { id: 'medical-history', label: 'Medical History', icon: '📋' },
                 { id: 'profile', label: 'Profile', icon: '👤' }
             ];
         }

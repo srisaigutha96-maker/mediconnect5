@@ -26,4 +26,8 @@ router.get('/medicines', pharmacistController.getMedicines);
 router.post('/medicines', pharmacistController.addMedicine);
 router.put('/medicines/:medicineId', pharmacistController.updateMedicine);
 
+// Pharmacist profile management
+router.get('/profile/:pharmacistId', pharmacistController.getPharmacistById);
+router.put('/profile/:pharmacistId', pharmacistController.updatePharmacistProfile);
+
 module.exports = router;

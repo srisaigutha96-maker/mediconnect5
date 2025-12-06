@@ -163,7 +163,7 @@ Make sure to configure SMTP settings in `.env` for emails to work.
 
 **Port already in use:**
 ```bash
-# Change PORT in backend/.env to different port (e.g., 5001)
+# Change PORT in backend/.env to different port (e.g., 5000)
 ```
 
 **MongoDB connection error:**

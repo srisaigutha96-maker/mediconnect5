@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import DoctorPatientsPage from '../components/DoctorPatientsPage';
 import DoctorSchedulePage from '../components/DoctorSchedulePage';
+import DoctorAccount from './DoctorAccount';
 import Sidebar from '../components/Sidebar';
 import ProfileDropdown from '../components/ProfileDropdown';
 import './DoctorDashboard.css';
@@ -11,16 +12,26 @@ import './DoctorDashboard.css';
 const DoctorDashboard = () => {
     const { isAuthenticated, user, logout } = useAuth();
     const navigate = useNavigate();
-    const [activeTab, setActiveTab] = useState('overview');
+    const [searchParams] = useSearchParams();
+    const tabFromUrl = searchParams.get('tab') || 'overview';
+    const [activeTab, setActiveTab] = useState(tabFromUrl);
     const [notifications, setNotifications] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [loading, setLoading] = useState(true);
 
+    // Sync activeTab with URL params
+    useEffect(() => {
+        const urlTab = searchParams.get('tab') || 'overview';
+        setActiveTab(urlTab);
+    }, [searchParams]);
+
+    // Authentication check and data fetching - only on mount
     useEffect(() => {
         if (!isAuthenticated) {
             navigate('/login/doctor');
             return;
         }
+
         fetchDashboardData();
 
         // Poll for new notifications every 30 seconds
@@ -29,7 +40,8 @@ const DoctorDashboard = () => {
         }, 30000);
 
         return () => clearInterval(interval);
-    }, [isAuthenticated, navigate]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isAuthenticated]); // Removed 'navigate' from dependencies to prevent redirect loops
 
     const fetchDashboardData = async () => {
         try {
@@ -185,47 +197,7 @@ const DoctorDashboard = () => {
 
                 {activeTab === 'schedule' && <DoctorSchedulePage />}
 
-                {activeTab === 'profile' && (
-                    <div className="dashboard-content">
-                        <div className="content-header">
-                            <h1>Profile Settings</h1>
-                            <p>Manage your professional information</p>
-                        </div>
-
-                        <div className="profile-section">
-                            <div className="dashboard-card">
-                                <h2>Personal Information</h2>
-                                <form onSubmit={handleUpdateProfile}>
-                                    <div className="form-row">
-                                        <div className="form-group">
-                                            <label className="form-label">Full Name</label>
-                                            <input type="text" name="name" className="form-input" defaultValue={user?.name} />
-                                        </div>
-                                        <div className="form-group">
-                                            <label className="form-label">Specialization</label>
-                                            <input type="text" name="specialization" className="form-input" defaultValue={user?.specialization} />
-                                        </div>
-                                    </div>
-                                    <div className="form-group">
-                                        <label className="form-label">Treated Symptoms (comma separated)</label>
-                                        <input
-                                            type="text"
-                                            className="form-input"
-                                            name="symptoms"
-                                            defaultValue={user?.symptoms?.join(', ')}
-                                            placeholder="e.g. Fever, Back Pain, Headache"
-                                        />
-                                    </div>
-                                    <div className="form-group">
-                                        <label className="form-label">Consultation Fee (₹)</label>
-                                        <input type="number" name="consultationFee" className="form-input" defaultValue={user?.consultationFee || 1500} />
-                                    </div>
-                                    <button type="submit" className="btn btn-primary">Save Changes</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                )}
+                {activeTab === 'profile' && <DoctorAccount />}
             </div>
         </div>
     );

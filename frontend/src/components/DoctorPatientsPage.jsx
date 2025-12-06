@@ -44,7 +44,7 @@ const DoctorPatientsPage = () => {
 
             // Update UI locally
             setPatients(prev => prev.map(p => {
-                if (p.patientId === patientId) {
+                if (p._id === patientId) {
                     return { ...p, status: newStatus };
                 }
                 return p;
@@ -115,6 +115,15 @@ const DoctorPatientsPage = () => {
                                         <label>Last Visit</label>
                                         <span>{new Date(patient.lastVisit).toLocaleDateString()}</span>
                                     </div>
+                                    {patient.appointmentDate && (
+                                        <div className="info-item">
+                                            <label>Next Appointment</label>
+                                            <span>
+                                                {new Date(patient.appointmentDate).toLocaleDateString()}
+                                                {patient.appointmentTime && ` at ${patient.appointmentTime}`}
+                                            </span>
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div className="status-badge-container">

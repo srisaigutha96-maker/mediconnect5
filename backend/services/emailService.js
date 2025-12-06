@@ -179,22 +179,22 @@ const sendContactFormEmail = async (name, email, phone, message) => {
 };
 
 // Send prescription approval email to patient
-const sendPrescriptionApprovalEmail = async(patientEmail, patientName, orderId, medicines, totalAmount) =\u003e {
+const sendPrescriptionApprovalEmail = async (patientEmail, patientName, orderId, medicines, totalAmount) => {
     try {
         const { prescriptionApprovalTemplate } = require('./emailTemplates');
 
-const mailOptions = {
-    from: `"MediConnect" \u003c${config.email.user}\u003e`,
-    to: patientEmail,
-    subject: 'Prescription Approved - MediConnect',
-    html: prescriptionApprovalTemplate(patientName, orderId, medicines, totalAmount)
-};
+        const mailOptions = {
+            from: `"MediConnect" <${config.email.user}>`,
+            to: patientEmail,
+            subject: 'Prescription Approved - MediConnect',
+            html: prescriptionApprovalTemplate(patientName, orderId, medicines, totalAmount)
+        };
 
-return await sendEmailWithRetry(mailOptions);
+        return await sendEmailWithRetry(mailOptions);
     } catch (error) {
-    console.error('❌ Error sending prescription approval email:', error);
-    return { success: false, error: error.message };
-}
+        console.error('❌ Error sending prescription approval email:', error);
+        return { success: false, error: error.message };
+    }
 };
 
 module.exports = {

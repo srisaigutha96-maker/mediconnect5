@@ -332,61 +332,61 @@ const contactFormTemplate = (name, email, phone, message) => {
 /**
  * Prescription Approval Email Template
  */
-const prescriptionApprovalTemplate = (patientName, orderId, medicines, totalAmount) =\u003e {
-    const medicinesList = medicines.map(med =\u003e`
-        \u003cdiv class="detail-row"\u003e
-            \u003cspan class="detail-label"\u003e${med.name}\u003c/span\u003e
-            \u003cspan\u003eQty: ${med.quantity} × ₹${med.price} = ₹${med.quantity * med.price}\u003c/span\u003e
-        \u003c/div\u003e
+const prescriptionApprovalTemplate = (patientName, orderId, medicines, totalAmount) => {
+    const medicinesList = medicines.map(med => `
+        <div class="detail-row">
+            <span class="detail-label">${med.name}</span>
+            <span>Qty: ${med.quantity} × ₹${med.price} = ₹${med.quantity * med.price}</span>
+        </div>
     `).join('');
 
-const content = `
-        \u003ch2\u003ePrescription Approved! ✅\u003c/h2\u003e
-        \u003cp\u003eHello \u003cstrong\u003e${patientName}\u003c/strong\u003e,\u003c/p\u003e
-        \u003cp\u003eGreat news! Your prescription has been validated and approved by our pharmacist.\u003c/p\u003e
+    const content = `
+        <h2>Prescription Approved! ✅</h2>
+        <p>Hello <strong>${patientName}</strong>,</p>
+        <p>Great news! Your prescription has been validated and approved by our pharmacist.</p>
         
-        \u003cdiv class="success-box"\u003e
-            \u003cstrong\u003e✓ Your prescription has been validated and is ready for payment\u003c/strong\u003e
-        \u003c/div\u003e
+        <div class="success-box">
+            <strong>✓ Your prescription has been validated and is ready for payment</strong>
+        </div>
         
-        \u003cdiv class="details-box"\u003e
-            \u003ch3 style="margin-top: 0;"\u003eOrder Details\u003c/h3\u003e
-            \u003cdiv class="detail-row"\u003e
-                \u003cspan class="detail-label"\u003eOrder ID:\u003c/span\u003e
-                \u003cspan\u003e${orderId}\u003c/span\u003e
-            \u003c/div\u003e
-            \u003cdiv class="detail-row"\u003e
-                \u003cspan class="detail-label"\u003eStatus:\u003c/span\u003e
-                \u003cspan style="color: #22c55e; font-weight: bold;"\u003e✓ Approved - Awaiting Payment\u003c/span\u003e
-            \u003c/div\u003e
-        \u003c/div\u003e
+        <div class="details-box">
+            <h3 style="margin-top: 0;">Order Details</h3>
+            <div class="detail-row">
+                <span class="detail-label">Order ID:</span>
+                <span>${orderId}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Status:</span>
+                <span style="color: #22c55e; font-weight: bold;">✓ Approved - Awaiting Payment</span>
+            </div>
+        </div>
         
-        \u003cdiv class="details-box"\u003e
-            \u003ch3 style="margin-top: 0;"\u003eMedicines\u003c/h3\u003e
+        <div class="details-box">
+            <h3 style="margin-top: 0;">Medicines</h3>
             ${medicinesList}
-            \u003cdiv class="detail-row" style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #0066FF;"\u003e
-                \u003cspan class="detail-label" style="font-size: 16px;"\u003eTotal Amount:\u003c/span\u003e
-                \u003cspan style="font-size: 18px; font-weight: bold; color: #0066FF;"\u003e₹${totalAmount}\u003c/span\u003e
-            \u003c/div\u003e
-        \u003c/div\u003e
+            <div class="detail-row" style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #0066FF;">
+                <span class="detail-label" style="font-size: 16px;">Total Amount:</span>
+                <span style="font-size: 18px; font-weight: bold; color: #0066FF;">₹${totalAmount}</span>
+            </div>
+        </div>
         
-        \u003cdiv class="alert-box"\u003e
-            \u003cstrong\u003eNext Steps:\u003c/strong\u003e
-            \u003col style="margin: 10px 0; padding-left: 20px;"\u003e
-                \u003cli\u003eProceed to payment to complete your order\u003c/li\u003e
-                \u003cli\u003eYour medicines will be delivered to your registered address\u003c/li\u003e
-                \u003cli\u003eExpected delivery: 2-3 business days\u003c/li\u003e
-            \u003c/ol\u003e
-        \u003c/div\u003e
+        <div class="alert-box">
+            <strong>Next Steps:</strong>
+            <ol style="margin: 10px 0; padding-left: 20px;">
+                <li>Proceed to payment to complete your order</li>
+                <li>Your medicines will be delivered to your registered address</li>
+                <li>Expected delivery: 2-3 business days</li>
+            </ol>
+        </div>
         
-        \u003ccenter\u003e
-            \u003ca href="${config.frontendUrl}/view-order/${orderId}" class="button"\u003eView Order & Make Payment\u003c/a\u003e
-        \u003c/center\u003e
+        <center>
+            <a href="${config.frontendUrl}/view-order/${orderId}" class="button">View Order & Make Payment</a>
+        </center>
         
-        \u003cp\u003eThank you for choosing MediConnect!\u003c/p\u003e
+        <p>Thank you for choosing MediConnect!</p>
     `;
 
-return baseTemplate('Prescription Approved', content);
+    return baseTemplate('Prescription Approved', content);
 };
 
 module.exports = {

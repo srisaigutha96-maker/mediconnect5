@@ -18,10 +18,9 @@ const Footer = () => {
                         <h5 className="footer-heading">Patients</h5>
                         <ul className="footer-links">
                             <li><Link to="/dashboard">My Dashboard</Link></li>
-                            <li><Link to="/appointments">My Appointments</Link></li>
-                            <li><Link to="/cart">My Orders</Link></li>
-                            <li><a href="#lab-reports">My Lab Reports</a></li>
-                            <li><a href="#health-records">Health Records</a></li>
+                            <li><Link to="/dashboard?tab=appointments">My Appointments</Link></li>
+                            <li><Link to="/dashboard?tab=orders">My Orders</Link></li>
+                            <li><Link to="/dashboard?tab=medical-history">Health Records</Link></li>
                         </ul>
                     </div>
 
@@ -37,9 +36,9 @@ const Footer = () => {
                     <div className="footer-section">
                         <h5 className="footer-heading">Support</h5>
                         <ul className="footer-links">
-                            <li><a href="#help">Help Center</a></li>
-                            <li><a href="#privacy">Privacy Policy</a></li>
-                            <li><a href="#terms">Terms of Service</a></li>
+                            <li><Link to="/contact">Help Center</Link></li>
+                            <li><Link to="/privacy">Privacy Policy</Link></li>
+                            <li><Link to="/terms">Terms of Service</Link></li>
                         </ul>
                     </div>
 

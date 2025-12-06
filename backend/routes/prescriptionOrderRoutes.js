@@ -16,7 +16,7 @@ router.get('/medicines/search', authMiddleware, authorize('pharmacist'), prescri
 // Patient routes
 router.post('/upload-prescription', authMiddleware, authorize('patient'), prescriptionOrderController.uploadPrescriptionFile, prescriptionOrderController.uploadPrescription);
 router.post('/:orderId/pay', authMiddleware, authorize('patient'), prescriptionOrderController.makePayment);
-router.get('/:orderId', authMiddleware, authorize('patient'), prescriptionOrderController.getOrderDetails);
+router.get('/:orderId', authMiddleware, authorize('patient', 'pharmacist'), prescriptionOrderController.getOrderDetails);
 
 // Pharmacist routes - Parameterized routes
 router.patch('/:orderId/approve', authMiddleware, authorize('pharmacist'), prescriptionOrderController.approvePrescription);

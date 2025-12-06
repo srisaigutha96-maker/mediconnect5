@@ -23,7 +23,11 @@ const authMiddleware = async (req, res, next) => {
 // Role-based authorization middleware
 const authorize = (...roles) => {
     return (req, res, next) => {
+        console.log(`Authorize middleware called for ${req.originalUrl}`);
+        console.log(`Required roles: ${roles.join(', ')}`);
+
         if (!req.user || !req.user.role) {
+            console.log('Access denied: No user or role in request');
             return res.status(403).json({
                 message: 'Access denied: User role not found in token',
                 receivedRole: req.user?.role || 'none',
@@ -31,7 +35,10 @@ const authorize = (...roles) => {
             });
         }
 
+        console.log(`User role from token: ${req.user.role}`);
+
         if (!roles.includes(req.user.role)) {
+            console.log(`Access denied: Role ${req.user.role} is not in [${roles.join(', ')}]`);
             return res.status(403).json({
                 message: 'Access denied: Insufficient permissions',
                 receivedRole: req.user.role,
@@ -39,6 +46,7 @@ const authorize = (...roles) => {
             });
         }
 
+        console.log('Authorization successful');
         next();
     };
 };

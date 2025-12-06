@@ -1,21 +1,37 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import Sidebar from '../components/Sidebar';
 import ProfileDropdown from '../components/ProfileDropdown';
+import Doctors from './Doctors';
+import Pharmacy from './Pharmacy';
+import Appointments from './Appointments';
+import UploadPrescription from './UploadPrescription';
+import MedicalHistory from './MedicalHistory';
+import PatientAccount from './PatientAccount';
+import MyAddresses from './MyAddresses';
 import './Dashboard.css';
 
 const Dashboard = () => {
-    const { isAuthenticated, user, logout } = useAuth();
+    const { user, isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const [activeTab, setActiveTab] = useState('overview');
     const [searchQuery, setSearchQuery] = useState('');
     const [stats, setStats] = useState({
-        prescriptions: 0,
         appointments: 0,
+        prescriptions: 0,
         orders: 0
     });
+
+    // Check URL parameters and set active tab
+    useEffect(() => {
+        const tabParam = searchParams.get('tab');
+        if (tabParam) {
+            setActiveTab(tabParam);
+        }
+    }, [searchParams]);
     const [doctors, setDoctors] = useState([]);
     const [loading, setLoading] = useState(false);
 
@@ -44,18 +60,7 @@ const Dashboard = () => {
         fetchStats();
     }, [isAuthenticated, navigate, user]);
 
-    // Handle navigation for external pages
-    useEffect(() => {
-        if (activeTab === 'doctors') {
-            navigate('/doctors');
-        } else if (activeTab === 'pharmacy') {
-            navigate('/pharmacy');
-        } else if (activeTab === 'appointments') {
-            navigate('/appointments');
-        } else if (activeTab === 'upload-prescription') {
-            navigate('/upload-prescription');
-        }
-    }, [activeTab, navigate]);
+
 
     const handleSearch = async (e) => {
         e.preventDefault();
@@ -179,22 +184,14 @@ const Dashboard = () => {
                         </section>
                     </div>
                 );
-            case 'prescriptions':
-                return (
-                    <div className="dashboard-content">
-                        <h1>My Prescriptions</h1>
-                        <p>Prescription history will appear here.</p>
-                        {/* Placeholder for future implementation */}
-                    </div>
-                );
+            case 'doctors':
+                return <Doctors />;
+            case 'pharmacy':
+                return <Pharmacy />;
             case 'appointments':
-                return (
-                    <div className="dashboard-content">
-                        <h1>My Appointments</h1>
-                        <p>Upcoming and past appointments will appear here.</p>
-                        {/* Placeholder for future implementation */}
-                    </div>
-                );
+                return <Appointments />;
+            case 'upload-prescription':
+                return <UploadPrescription />;
             case 'orders':
                 return (
                     <div className="dashboard-content">
@@ -203,14 +200,12 @@ const Dashboard = () => {
                         {/* Placeholder for future implementation */}
                     </div>
                 );
+            case 'medical-history':
+                return <MedicalHistory />;
             case 'profile':
-                return (
-                    <div className="dashboard-content">
-                        <h1>My Profile</h1>
-                        <p>Profile settings will appear here.</p>
-                        {/* Placeholder for future implementation */}
-                    </div>
-                );
+                return <PatientAccount />;
+            case 'addresses':
+                return <MyAddresses />;
             default:
                 return null;
         }

@@ -35,8 +35,21 @@ app.use(helmet({
 }));
 
 // CORS Configuration
+const allowedOrigins = config.nodeEnv === 'development'
+  ? ['http://localhost:3000', 'http://localhost:5173', config.frontendUrl]
+  : [config.frontendUrl];
+
 app.use(cors({
-  origin: config.frontendUrl,
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like mobile apps or Postman)
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']
@@ -111,7 +124,7 @@ app.use(errorHandler);
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: config.frontendUrl,
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
     credentials: true
   }
@@ -164,7 +177,7 @@ process.on('SIGINT', () => {
 const PORT = config.port;
 server.listen(PORT, () => {
   console.log(`\n${'='.repeat(50)}`);
-  console.log(`🚀 MediConnect Server`);
+  console.log(`🚀 MediConnect Server (Restarted)`);
   console.log(`${'='.repeat(50)}`);
   console.log(`📍 Environment: ${config.nodeEnv}`);
   console.log(`🌐 Server running on port ${PORT}`);

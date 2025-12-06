@@ -1,6 +1,7 @@
 import axios from 'axios';
+import API_CONFIG from '../config/api';
 
-const API_BASE_URL = '/api/prescription-orders';
+const API_BASE_URL = `${API_CONFIG.BASE_URL}/prescription-orders`;
 
 // Patient services
 export const uploadPrescription = async (prescriptionData, onProgress) => {

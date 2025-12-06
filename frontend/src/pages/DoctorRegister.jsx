@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Auth.css';
+import targetIcon from '../assets/images/target-icon.png';
 
 const DoctorRegister = () => {
     const [currentStep, setCurrentStep] = useState(1);
@@ -146,7 +147,9 @@ const DoctorRegister = () => {
                 <div className="auth-container">
                     <div className="auth-box">
                         <div className="auth-header">
-                            <div className="visual-icon" style={{ fontSize: '3rem', marginBottom: '1rem' }}>👨‍⚕️</div>
+                            <div className="icon-badge">
+                                👨‍⚕️
+                            </div>
                             <h1>Doctor Registration</h1>
                             <p>Create your doctor account to manage appointments and consult patients</p>
                         </div>
@@ -427,7 +430,9 @@ const DoctorRegister = () => {
 
                     <div className="auth-visual">
                         <div className="visual-content">
-                            <div className="visual-icon">🎯</div>
+                            <div className="visual-icon">
+                                <img src={targetIcon} alt="Join Our Network" />
+                            </div>
                             <h2>Join Our Network</h2>
                             <p>Connect with patients and provide quality healthcare through our platform</p>
                         </div>

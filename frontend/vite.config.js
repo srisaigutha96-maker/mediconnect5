@@ -10,6 +10,16 @@ export default defineConfig({
                 target: 'http://localhost:5000',
                 changeOrigin: true
             }
+        },
+        // Ensure proper SPA fallback for client-side routing
+        historyApiFallback: true
+    },
+    // Add build configuration for proper SPA handling
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: undefined
+            }
         }
     }
 })

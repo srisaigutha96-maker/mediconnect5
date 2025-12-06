@@ -21,6 +21,12 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
 
     // If allowedRoles is specified and user role is not in allowedRoles, redirect to appropriate dashboard
     if (allowedRoles.length > 0 && !allowedRoles.includes(user?.role)) {
+        console.log('ProtectedRoute: Role check failed', {
+            allowedRoles,
+            userRole: user?.role,
+            user: user
+        });
+
         const roleDashboardMap = {
             patient: '/dashboard',
             doctor: '/dashboard/doctor',
@@ -29,8 +35,14 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
         };
 
         const dashboardPath = roleDashboardMap[user?.role] || '/';
+        console.log('ProtectedRoute: Redirecting to', dashboardPath);
         return <Navigate to={dashboardPath} replace />;
     }
+
+    console.log('ProtectedRoute: Access granted', {
+        allowedRoles,
+        userRole: user?.role
+    });
 
     // If everything is fine, render the children
     return children;

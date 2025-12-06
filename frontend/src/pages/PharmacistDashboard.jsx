@@ -1,33 +1,44 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import Sidebar from '../components/Sidebar';
-import ProfileDropdown from '../components/ProfileDropdown';
 import './PharmacistDashboard.css';
 // Import the components directly
 import PrescriptionReview from './PrescriptionReview.jsx';
 import UpdateOrderStatus from './UpdateOrderStatus.jsx';
 import AddMedicinesToOrder from './AddMedicinesToOrder.jsx';
 import InventoryManagement from './InventoryManagement.jsx';
+import PharmacistAccount from './PharmacistAccount.jsx';
 
 const PharmacistDashboard = () => {
     const { isAuthenticated, user, logout, getRoleDashboard, ensureAuthHeaders } = useAuth();
     const navigate = useNavigate();
-    const [activeTab, setActiveTab] = useState('overview');
+    const [searchParams] = useSearchParams();
+    const tabFromUrl = searchParams.get('tab') || 'overview';
+    const [activeTab, setActiveTab] = useState(tabFromUrl);
     const [loading, setLoading] = useState(true);
     const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
+    const [totalMedicines, setTotalMedicines] = useState(0);
+    const [lowStockAlerts, setLowStockAlerts] = useState(0);
+    const [todaysRevenue, setTodaysRevenue] = useState(0);
     const [selectedOrderId, setSelectedOrderId] = useState(null);
+
+    // Sync activeTab with URL params
+    useEffect(() => {
+        const urlTab = searchParams.get('tab') || 'overview';
+        setActiveTab(urlTab);
+    }, [searchParams]);
 
     useEffect(() => {
         console.log('PharmacistDashboard useEffect triggered', { isAuthenticated, user });
-        
+
         if (!isAuthenticated) {
             console.log('User not authenticated, redirecting to login');
             navigate('/login/pharmacist');
             return;
         }
-        
+
         // Check if user is a pharmacist
         if (user?.role !== 'pharmacist') {
             console.log('User is not a pharmacist, redirecting to appropriate dashboard');
@@ -36,7 +47,7 @@ const PharmacistDashboard = () => {
             navigate(dashboardPath);
             return;
         }
-        
+
         console.log('Fetching dashboard stats for pharmacist');
         fetchDashboardStats();
     }, [isAuthenticated, user, navigate, getRoleDashboard]);
@@ -45,10 +56,26 @@ const PharmacistDashboard = () => {
         try {
             // Ensure auth headers are set before making API call
             ensureAuthHeaders();
-            console.log('Making API call to /api/prescription-orders/pending');
-            const response = await axios.get('/api/prescription-orders/pending');
-            console.log('API response:', response.data);
-            setPendingOrdersCount(response.data.length);
+            console.log('Making API calls to fetch dashboard stats');
+
+            // Fetch pending prescriptions
+            const pendingResponse = await axios.get('/api/prescription-orders/pending');
+            setPendingOrdersCount(pendingResponse.data.length);
+
+            // Fetch medicines inventory
+            const medicinesResponse = await axios.get('/api/pharmacists/medicines');
+            const medicines = medicinesResponse.data;
+            setTotalMedicines(medicines.length);
+
+            // Calculate low stock alerts (stock < 10)
+            const lowStock = medicines.filter(med => med.stock < 10 && med.stock > 0).length;
+            setLowStockAlerts(lowStock);
+
+            // TODO: Fetch today's revenue from orders
+            // For now, calculate from medicines if available
+            // const revenueResponse = await axios.get('/api/pharmacists/revenue/today');
+            // setTodaysRevenue(revenueResponse.data.total);
+
             setLoading(false);
         } catch (error) {
             console.error('Error fetching dashboard stats:', error);
@@ -97,21 +124,21 @@ const PharmacistDashboard = () => {
                             <div className="stat-card">
                                 <div className="stat-icon green">📦</div>
                                 <div className="stat-info">
-                                    <h3>0</h3>
+                                    <h3>{totalMedicines}</h3>
                                     <p>Total Medicines</p>
                                 </div>
                             </div>
                             <div className="stat-card">
                                 <div className="stat-icon red">⚠️</div>
                                 <div className="stat-info">
-                                    <h3>0</h3>
+                                    <h3>{lowStockAlerts}</h3>
                                     <p>Low Stock Alerts</p>
                                 </div>
                             </div>
                             <div className="stat-card">
                                 <div className="stat-icon purple">💰</div>
                                 <div className="stat-info">
-                                    <h3>₹0</h3>
+                                    <h3>₹{todaysRevenue}</h3>
                                     <p>Today's Revenue</p>
                                 </div>
                             </div>
@@ -123,19 +150,19 @@ const PharmacistDashboard = () => {
                                     <h2>Quick Actions</h2>
                                 </div>
                                 <div className="quick-actions">
-                                    <button 
+                                    <button
                                         className="btn btn-primary"
                                         onClick={() => setActiveTab('prescription-review')}
                                     >
                                         Review Prescriptions ({pendingOrdersCount})
                                     </button>
-                                    <button 
+                                    <button
                                         className="btn btn-secondary"
                                         onClick={() => setActiveTab('update-status')}
                                     >
                                         Update Order Status
                                     </button>
-                                    <button 
+                                    <button
                                         className="btn btn-accent"
                                         onClick={() => setActiveTab('inventory')}
                                     >
@@ -159,15 +186,17 @@ const PharmacistDashboard = () => {
                 {activeTab === 'prescription-review' && <PrescriptionReview setActiveTab={setActiveTab} />}
 
                 {activeTab.startsWith('add-medicines-') && (
-                    <AddMedicinesToOrder 
-                        orderId={selectedOrderId} 
-                        setActiveTab={setActiveTab} 
+                    <AddMedicinesToOrder
+                        orderId={selectedOrderId}
+                        setActiveTab={setActiveTab}
                     />
                 )}
 
                 {activeTab === 'update-status' && <UpdateOrderStatus />}
 
                 {activeTab === 'inventory' && <InventoryManagement />}
+
+                {activeTab === 'profile' && <PharmacistAccount />}
             </div>
         </div>
     );

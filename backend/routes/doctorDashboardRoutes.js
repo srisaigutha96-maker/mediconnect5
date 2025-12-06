@@ -59,16 +59,26 @@ router.get('/patients', async (req, res) => {
             .sort({ createdAt: -1 });
 
         // Transform data for frontend
-        const formattedPatients = patients.map(p => ({
-            _id: p.patientId._id, // Use patient ID for frontend keys/actions
-            doctorPatientId: p._id,
-            name: p.patientId.name || `${p.patientId.firstName} ${p.patientId.lastName}`,
-            email: p.patientId.email,
-            phone: p.patientId.phone,
-            patientId: p.patientId._id.toString().substring(0, 6).toUpperCase(), // Mock ID
-            lastVisit: p.lastVisit || p.createdAt,
-            status: p.status,
-            avatar: p.patientId.profileImage // Assuming this field exists or handle in frontend
+        const formattedPatients = await Promise.all(patients.map(async (p) => {
+            // Find the most recent appointment for this patient
+            const appointment = await Appointment.findOne({
+                patientId: p.patientId._id,
+                doctorId
+            }).sort({ createdAt: -1 });
+
+            return {
+                _id: p.patientId._id, // Use patient ID for frontend keys/actions
+                doctorPatientId: p._id,
+                name: p.patientId.name || `${p.patientId.firstName} ${p.patientId.lastName}`,
+                email: p.patientId.email,
+                phone: p.patientId.phone,
+                patientId: p.patientId._id.toString().substring(0, 6).toUpperCase(), // Mock ID
+                lastVisit: p.lastVisit || p.createdAt,
+                status: p.status,
+                avatar: p.patientId.profileImage, // Assuming this field exists or handle in frontend
+                appointmentDate: appointment ? appointment.appointmentDate : null,
+                appointmentTime: appointment ? appointment.timeSlot : null
+            };
         }));
 
         res.json(formattedPatients);

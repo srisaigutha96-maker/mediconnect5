@@ -48,15 +48,26 @@ const Navbar = () => {
 
                 <div className={`navbar-menu ${mobileMenuOpen ? 'active' : ''}`}>
                     <>
-                        <Link to="/" className="nav-link">Home</Link>
-                        <Link to="/doctors" className="nav-link">Find Doctors</Link>
-                        <Link to="/pharmacy" className="nav-link">Pharmacy</Link>
-                        <Link to="/about" className="nav-link">About</Link>
-                        <Link to="/contact" className="nav-link">Contact Us</Link>
+                        {(getUserRole() !== 'doctor' && getUserRole() !== 'pharmacist') && <Link to="/" className="nav-link">Home</Link>}
+                        {(getUserRole() !== 'doctor' && getUserRole() !== 'pharmacist') && <Link to="/doctors" className="nav-link">Find Doctors</Link>}
+                        {(getUserRole() !== 'doctor' && getUserRole() !== 'pharmacist') && <Link to="/pharmacy" className="nav-link">Pharmacy</Link>}
+                        {(getUserRole() !== 'doctor' && getUserRole() !== 'pharmacist') && <Link to="/about" className="nav-link">About</Link>}
+                        {(getUserRole() !== 'doctor' && getUserRole() !== 'pharmacist') && <Link to="/contact" className="nav-link">Contact Us</Link>}
                         {isAuthenticated ? (
                             <>
                                 <Link to="/dashboard" className="nav-link">Dashboard</Link>
-                                <Link to="/appointments" className="nav-link">My Appointments</Link>
+                                {(getUserRole() !== 'doctor' && getUserRole() !== 'pharmacist') && <Link to="/appointments" className="nav-link">My Appointments</Link>}
+
+                                {/* Cart Icon */}
+                                {(getUserRole() !== 'doctor' && getUserRole() !== 'pharmacist') && (
+                                    <Link to="/cart" className="cart-icon-link" title="Shopping Cart">
+                                        <div className="cart-icon-wrapper">
+                                            🛒
+                                            <span className="cart-badge">0</span>
+                                        </div>
+                                    </Link>
+                                )}
+
                                 <ProfileDropdown
                                     user={user}
                                     role={getUserRole()}

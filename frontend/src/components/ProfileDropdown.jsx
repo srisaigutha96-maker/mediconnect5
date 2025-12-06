@@ -34,7 +34,7 @@ const ProfileDropdown = ({ user, role, onLogout }) => {
     const getMenuItems = () => {
         if (role === 'doctor') {
             return [
-                { icon: '👤', label: 'My Account', path: '/dashboard/doctor' },
+                { icon: '👤', label: 'My Account', path: '/dashboard/doctor', tab: 'profile' },
                 { icon: '👥', label: 'My Patients', path: '/dashboard/doctor', tab: 'patients' },
                 { icon: '📅', label: 'My Schedule', path: '/dashboard/doctor', tab: 'schedule' },
                 { icon: '💬', label: 'Consultation History', path: '/dashboard/doctor' },
@@ -42,24 +42,21 @@ const ProfileDropdown = ({ user, role, onLogout }) => {
             ];
         } else if (role === 'pharmacist') {
             return [
-                { icon: '👤', label: 'My Account', path: '/dashboard/pharmacist' },
+                { icon: '👤', label: 'My Account', path: '/dashboard/pharmacist', tab: 'profile' },
                 { icon: '📦', label: 'Inventory', path: '/dashboard/pharmacist', tab: 'inventory' },
-                { icon: '🛒', label: 'Orders', path: '/dashboard/pharmacist', tab: 'orders' },
-                { icon: '💰', label: 'Sales', path: '/dashboard/pharmacist', tab: 'sales' },
-                { icon: '📋', label: 'Prescriptions', path: '/dashboard/pharmacist', tab: 'prescriptions' },
-                { icon: '⚙️', label: 'Settings', path: '/dashboard/pharmacist' },
+                { icon: '🛒', label: 'Orders', path: '/dashboard/pharmacist', tab: 'update-status' },
+                { icon: '💰', label: 'Sales', path: '/dashboard/pharmacist', tab: 'overview' },
+                { icon: '📋', label: 'Prescriptions', path: '/dashboard/pharmacist', tab: 'prescription-review' },
+                { icon: '⚙️', label: 'Settings', path: '/dashboard/pharmacist', tab: 'profile' },
             ];
         } else {
-            // Patient menu items
+            // Patient menu items - all navigate to dashboard tabs to preserve sidebar
             return [
-                { icon: '👤', label: 'My Account', path: '/account' },
-                { icon: '📍', label: 'My Addresses', path: '/addresses' },
+                { icon: '👤', label: 'My Account', path: '/dashboard', tab: 'profile' },
+                { icon: '📍', label: 'My Addresses', path: '/dashboard', tab: 'addresses' },
                 { icon: '🛍️', label: 'Purchase History', path: '/dashboard', tab: 'orders' },
-                { icon: '🔬', label: 'My Lab Orders', path: '/dashboard' },
-                { icon: '👨‍⚕️', label: 'My Doctor Consultations', path: '/appointments' },
-                { icon: '📋', label: 'Health Records', path: '/dashboard' },
-                { icon: '💰', label: 'My Wallet', path: '/dashboard' },
-                { icon: '📝', label: 'My Complaints', path: '/dashboard' },
+                { icon: '👨‍⚕️', label: 'My Doctor Consultations', path: '/dashboard', tab: 'appointments' },
+                { icon: '📋', label: 'Health Records', path: '/dashboard', tab: 'medical-history' },
             ];
         }
     };
@@ -67,7 +64,13 @@ const ProfileDropdown = ({ user, role, onLogout }) => {
     const handleMenuItemClick = (item) => {
         setIsOpen(false);
         if (item.path) {
-            navigate(item.path);
+            // If item has a tab property, include it as a URL parameter
+            if (item.tab) {
+                // Use navigate for client-side routing to prevent page refresh
+                navigate(`${item.path}?tab=${item.tab}`);
+            } else {
+                navigate(item.path);
+            }
         }
     };
 

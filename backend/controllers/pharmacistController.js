@@ -267,3 +267,82 @@ exports.getDashboardStats = async (req, res) => {
         res.status(500).json({ message: 'Error fetching dashboard stats', error: error.message });
     }
 };
+
+// Get pharmacist by ID
+exports.getPharmacistById = async (req, res) => {
+    try {
+        const { pharmacistId } = req.params;
+        
+        // Security check: Only allow pharmacists to view their own profile
+        // unless they are an admin
+        if (req.user.userId !== pharmacistId && req.user.role !== 'admin') {
+            return res.status(403).json({ message: 'Access denied. You can only view your own profile.' });
+        }
+        
+        // Find pharmacist user
+        const user = await User.findOne({ _id: pharmacistId, role: 'pharmacist' });
+        if (!user) {
+            return res.status(404).json({ message: 'Pharmacist not found' });
+        }
+
+        res.json({
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            role: user.role,
+            pharmacyName: user.pharmacyName,
+            licenseNumber: user.licenseNumber,
+            address: user.address
+        });
+    } catch (error) {
+        console.error('Error fetching pharmacist:', error);
+        res.status(500).json({ message: 'Error fetching pharmacist', error: error.message });
+    }
+};
+
+// Update pharmacist profile
+exports.updatePharmacistProfile = async (req, res) => {
+    try {
+        const { pharmacistId } = req.params;
+        const { name, phone, pharmacyName, licenseNumber, address } = req.body;
+        
+        // Security check: Only allow pharmacists to update their own profile
+        // unless they are an admin
+        if (req.user.userId !== pharmacistId && req.user.role !== 'admin') {
+            return res.status(403).json({ message: 'Access denied. You can only update your own profile.' });
+        }
+        
+        // Find pharmacist user
+        const user = await User.findOne({ _id: pharmacistId, role: 'pharmacist' });
+        if (!user) {
+            return res.status(404).json({ message: 'Pharmacist not found' });
+        }
+
+        // Update user fields
+        user.name = name || user.name;
+        user.phone = phone || user.phone;
+        user.pharmacyName = pharmacyName || user.pharmacyName;
+        user.licenseNumber = licenseNumber || user.licenseNumber;
+        user.address = address || user.address;
+
+        await user.save();
+
+        res.json({
+            message: 'Pharmacist profile updated successfully',
+            pharmacist: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                role: user.role,
+                pharmacyName: user.pharmacyName,
+                licenseNumber: user.licenseNumber,
+                address: user.address
+            }
+        });
+    } catch (error) {
+        console.error('Error updating pharmacist profile:', error);
+        res.status(500).json({ message: 'Error updating pharmacist profile', error: error.message });
+    }
+};

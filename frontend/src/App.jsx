@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ChatWidget from './components/ChatWidget';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -20,6 +21,8 @@ import PharmacistDashboard from './pages/PharmacistDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import About from './pages/About';
 import Contact from './pages/Contact';
+import TermsOfService from './pages/TermsOfService';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 import Doctors from './pages/Doctors';
 import Appointments from './pages/Appointments';
 import Pharmacy from './pages/Pharmacy';
@@ -34,8 +37,10 @@ import PatientAccount from './pages/PatientAccount';
 import MyAddresses from './pages/MyAddresses';
 import ViewOrder from './pages/ViewOrder';
 import PaymentPage from './pages/PaymentPage';
+import PharmacistAccount from './pages/PharmacistAccount';
 
 function AppContent() {
+    console.log('AppContent rendering');
     return (
         <div className="app">
             <Navbar />
@@ -44,6 +49,8 @@ function AppContent() {
                     <Route path="/" element={<Home />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/contact" element={<Contact />} />
+                    <Route path="/terms" element={<TermsOfService />} />
+                    <Route path="/privacy" element={<PrivacyPolicy />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/login/doctor" element={<DoctorLogin />} />
                     <Route path="/login/pharmacist" element={<PharmacistLogin />} />
@@ -110,6 +117,11 @@ function AppContent() {
                             <PharmacistDashboard />
                         </ProtectedRoute>
                     } />
+                    <Route path="/account/pharmacist" element={
+                        <ProtectedRoute allowedRoles={['pharmacist']}>
+                            <PharmacistAccount />
+                        </ProtectedRoute>
+                    } />
 
                     {/* Admin Routes */}
                     <Route path="/dashboard/admin" element={
@@ -130,6 +142,7 @@ function App() {
             <SocketProvider>
                 <Router>
                     <AppContent />
+                    <ChatWidget />
                 </Router>
             </SocketProvider>
         </AuthProvider>

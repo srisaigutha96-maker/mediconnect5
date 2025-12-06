@@ -1,4 +1,5 @@
 import axios from 'axios';
+import API_CONFIG from '../config/api';
 
 /**
  * Medicine Service for Frontend
